@@ -2,17 +2,25 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-fade";
 import type { HeroItem, ProjectItem } from "@/types";
 
+const easeOutExpo = [0.22, 1, 0.36, 1] as const;
+
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [waModalOpen, setWaModalOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [heroes, setHeroes] = useState<HeroItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [form, setForm] = useState({
@@ -22,14 +30,18 @@ export default function HomePage() {
     message: "",
   });
 
-  useEffect(() => {
-    AOS.init({
-      once: true,
-      duration: 800,
-      offset: 50,
-      easing: "ease-out-cubic",
-    });
+  const { scrollY, scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setScrolled(latest > 40);
+  });
+
+  useEffect(() => {
     (async () => {
       try {
         const [heroesRes, projectsRes] = await Promise.all([
@@ -69,6 +81,12 @@ ${form.message}`;
 
   return (
     <main className="bg-[#050505] text-gray-200 font-sans selection:bg-white selection:text-black">
+      {/* Scroll Progress Indicator */}
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2px] bg-white/80 origin-left z-[70] pointer-events-none"
+      />
+
       {/* Ambient Background Glow */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-white/[0.02] blur-[120px] rounded-full" />
@@ -76,9 +94,15 @@ ${form.message}`;
       </div>
 
       {/* Navbar */}
-      <nav
-        className="fixed w-full z-50 bg-transparent transition-all duration-300"
-        data-aos="fade-down"
+      <motion.nav
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: easeOutExpo }}
+        className={`fixed w-full z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-black/75 backdrop-blur-md border-b border-white/10"
+            : "bg-transparent border-b border-transparent"
+        }`}
       >
         <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
           <a
@@ -138,37 +162,44 @@ ${form.message}`;
         </div>
 
         {/* Mobile Menu */}
-        <div
-          className={`fixed inset-0 bg-black/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center space-y-10 transition-all duration-500 ${
-            menuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <a
-            href="#about"
-            onClick={() => setMenuOpen(false)}
-            className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
-          >
-            About
-          </a>
-          <a
-            href="#project"
-            onClick={() => setMenuOpen(false)}
-            className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
-          >
-            Project
-          </a>
-          <a
-            href="#contact"
-            onClick={() => setMenuOpen(false)}
-            className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
-          >
-            Contact
-          </a>
-          <p className="text-[10px] text-gray-600 absolute bottom-10 uppercase tracking-[0.3em]">
-            © Dilation Design
-          </p>
-        </div>
-      </nav>
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35, ease: easeOutExpo }}
+              className="fixed inset-0 bg-black/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center space-y-10"
+            >
+              {[
+                { href: "#about", label: "About" },
+                { href: "#project", label: "Project" },
+                { href: "#contact", label: "Contact" },
+              ].map((item, idx) => (
+                <motion.a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 10, opacity: 0 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: idx * 0.06,
+                    ease: easeOutExpo,
+                  }}
+                  className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
+                >
+                  {item.label}
+                </motion.a>
+              ))}
+              <p className="text-[10px] text-gray-600 absolute bottom-10 uppercase tracking-[0.3em]">
+                © Dilation Design
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
 
       {/* Hero Section */}
       <header className="relative w-full h-screen flex items-center justify-center overflow-hidden">
@@ -202,17 +233,20 @@ ${form.message}`;
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 mt-20 pointer-events-none">
           <div className="pointer-events-auto">
-            <p
+            <motion.p
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.7, ease: easeOutExpo }}
               className="text-[10px] md:text-xs font-bold uppercase tracking-[0.4em] text-white/70 mb-6 flex items-center gap-4"
-              data-aos="fade-up"
             >
               <span className="w-8 h-px bg-white/50" />
               Dilation Design &amp; Build
-            </p>
-            <h1
+            </motion.p>
+            <motion.h1
+              initial={{ y: 32, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.85, delay: 0.12, ease: easeOutExpo }}
               className="text-4xl sm:text-6xl md:text-8xl font-extrabold tracking-tighter mb-8 leading-[1.1] uppercase"
-              data-aos="fade-up"
-              data-aos-delay="100"
             >
               <span className="text-gray-400">WE </span>
               <span className="bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-gray-400">
@@ -231,16 +265,21 @@ ${form.message}`;
                 </span>
                 <span className="absolute -bottom-1 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
               </span>
-            </h1>
-            <p
+            </motion.h1>
+            <motion.p
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.24, ease: easeOutExpo }}
               className="text-gray-400 max-w-lg text-sm md:text-lg leading-relaxed mb-12 font-light"
-              data-aos="fade-up"
-              data-aos-delay="200"
             >
               Based in Indonesia. Mengintegrasikan kreativitas, teknologi, dan
               profesionalisme untuk menciptakan ruang yang bernilai tinggi.
-            </p>
-            <div data-aos="fade-up" data-aos-delay="300">
+            </motion.p>
+            <motion.div
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.75, delay: 0.36, ease: easeOutExpo }}
+            >
               <a
                 href="#project"
                 className="group inline-flex items-center gap-4 border border-white/20 bg-white/5 backdrop-blur-sm px-8 py-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-500"
@@ -250,7 +289,7 @@ ${form.message}`;
                   →
                 </span>
               </a>
-            </div>
+            </motion.div>
           </div>
         </div>
       </header>
@@ -264,7 +303,12 @@ ${form.message}`;
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Profile */}
           <div className="grid md:grid-cols-2 gap-16 md:gap-24 items-start mb-40">
-            <div data-aos="fade-right">
+            <motion.div
+              initial={{ x: -30, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.75, ease: easeOutExpo }}
+            >
               <h2 className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">
                 <span className="w-6 h-px bg-gray-500" /> Profile
               </h2>
@@ -272,10 +316,12 @@ ${form.message}`;
                 Lebih dari <br />
                 <span className="text-gray-600">sekadar tempat.</span>
               </h3>
-            </div>
-            <div
-              data-aos="fade-left"
-              data-aos-delay="100"
+            </motion.div>
+            <motion.div
+              initial={{ x: 30, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.75, delay: 0.1, ease: easeOutExpo }}
               className="space-y-8 text-gray-400 font-light leading-relaxed text-sm md:text-base border-l border-white/10 pl-6 md:pl-10"
             >
               <p>
@@ -292,24 +338,31 @@ ${form.message}`;
                 bekerja hand-in-hand dengan klien untuk memastikan setiap visi
                 terwujud optimal.
               </p>
-            </div>
+            </motion.div>
           </div>
 
           {/* Scope of Work */}
           <div className="mb-40">
-            <div
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, ease: easeOutExpo }}
               className="flex flex-col items-center text-center mb-16"
-              data-aos="fade-up"
             >
               <h2 className="text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-4">
                 Scope of Work
               </h2>
               <div className="w-10 h-px bg-white/20" />
-            </div>
+            </motion.div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div
-                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
-                data-aos="fade-up"
+              <motion.div
+                initial={{ y: 28, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, ease: easeOutExpo }}
+                whileHover={{ y: -6 }}
+                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-colors duration-500"
               >
                 <h4 className="text-gray-500 text-xs font-bold mb-4 uppercase tracking-widest">
                   01
@@ -322,11 +375,14 @@ ${form.message}`;
                   estetis, memberikan solusi unik dan menarik untuk hunian maupun
                   komersial.
                 </p>
-              </div>
-              <div
-                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
-                data-aos="fade-up"
-                data-aos-delay="100"
+              </motion.div>
+              <motion.div
+                initial={{ y: 28, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, delay: 0.1, ease: easeOutExpo }}
+                whileHover={{ y: -6 }}
+                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-colors duration-500"
               >
                 <h4 className="text-gray-500 text-xs font-bold mb-4 uppercase tracking-widest">
                   02
@@ -338,11 +394,14 @@ ${form.message}`;
                   Eksekusi pembangunan yang efisien dengan teknologi modern,
                   memastikan proyek selesai tepat waktu dan sesuai anggaran.
                 </p>
-              </div>
-              <div
-                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
-                data-aos="fade-up"
-                data-aos-delay="200"
+              </motion.div>
+              <motion.div
+                initial={{ y: 28, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, delay: 0.2, ease: easeOutExpo }}
+                whileHover={{ y: -6 }}
+                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-colors duration-500"
               >
                 <h4 className="text-gray-500 text-xs font-bold mb-4 uppercase tracking-widest">
                   03
@@ -355,15 +414,18 @@ ${form.message}`;
                   selalu tahu progres yang terjadi dengan komunikasi yang
                   terbuka.
                 </p>
-              </div>
+              </motion.div>
             </div>
           </div>
 
           {/* Work Phase */}
           <div>
-            <div
+            <motion.div
+              initial={{ y: 24, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.7, ease: easeOutExpo }}
               className="mb-20 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/10 pb-10"
-              data-aos="fade-up"
             >
               <div>
                 <h2 className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-4">
@@ -376,17 +438,27 @@ ${form.message}`;
               <p className="text-gray-500 font-light text-sm max-w-sm mt-6 md:mt-0 md:text-right leading-relaxed uppercase tracking-widest">
                 Seamless integration from concept to construction.
               </p>
-            </div>
+            </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-y-16 gap-x-12 relative">
               <div className="hidden md:block absolute top-[4.5rem] left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent z-0" />
 
-              <div className="relative z-10 group" data-aos="fade-up">
-                <div className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700">
+              <motion.div
+                initial={{ y: 28, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, ease: easeOutExpo }}
+                className="relative z-10 group"
+              >
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ type: "spring", stiffness: 250, damping: 20 }}
+                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
+                >
                   <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
                     01
                   </span>
-                </div>
+                </motion.div>
                 <div className="text-center md:text-left">
                   <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
                     Vision &amp; Concept
@@ -396,18 +468,24 @@ ${form.message}`;
                     dengan inovasi untuk tata ruang fungsional.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div
+              <motion.div
+                initial={{ y: 28, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, delay: 0.1, ease: easeOutExpo }}
                 className="relative z-10 group"
-                data-aos="fade-up"
-                data-aos-delay="100"
               >
-                <div className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ type: "spring", stiffness: 250, damping: 20 }}
+                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
+                >
                   <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
                     02
                   </span>
-                </div>
+                </motion.div>
                 <div className="text-center md:text-left">
                   <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
                     Detailed Design
@@ -417,18 +495,24 @@ ${form.message}`;
                     presisi menggunakan alat desain terbaru.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div
+              <motion.div
+                initial={{ y: 28, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.7, delay: 0.2, ease: easeOutExpo }}
                 className="relative z-10 group"
-                data-aos="fade-up"
-                data-aos-delay="200"
               >
-                <div className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  transition={{ type: "spring", stiffness: 250, damping: 20 }}
+                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
+                >
                   <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
                     03
                   </span>
-                </div>
+                </motion.div>
                 <div className="text-center md:text-left">
                   <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
                     Construction
@@ -438,7 +522,7 @@ ${form.message}`;
                     selesai tepat waktu sesuai anggaran.
                   </p>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -450,9 +534,12 @@ ${form.message}`;
         className="relative py-32 border-t border-white/10 overflow-hidden"
       >
         <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-white/[0.015] blur-[150px] rounded-full pointer-events-none" />
-        <div
+        <motion.div
+          initial={{ y: 24, opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: easeOutExpo }}
           className="max-w-7xl mx-auto px-6 mb-16 flex justify-between items-end relative z-10"
-          data-aos="fade-up"
         >
           <div>
             <h2 className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-4">
@@ -465,35 +552,45 @@ ${form.message}`;
           <p className="text-[10px] md:text-xs text-gray-500 uppercase tracking-widest hidden md:block">
             Swipe to explore →
           </p>
-        </div>
+        </motion.div>
 
         <div className="flex overflow-x-auto gap-8 px-6 pb-12 snap-x snap-mandatory no-scrollbar w-full relative z-10">
           {projects.length > 0 ? (
             projects.map((project, index) => (
-              <Link
+              <motion.div
                 key={project.id}
-                href={`/project?id=${project.id}`}
-                className="relative flex-shrink-0 w-[85vw] md:w-[500px] snap-center group block outline-none"
-                data-aos="fade-up"
-                data-aos-delay={100 * index}
+                initial={{ y: 32, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.7,
+                  delay: Math.min(index * 0.08, 0.32),
+                  ease: easeOutExpo,
+                }}
+                className="flex-shrink-0 w-[85vw] md:w-[500px] snap-center"
               >
-                <div className="aspect-[4/5] overflow-hidden bg-zinc-900 border border-white/10 relative transition-all duration-700 group-hover:border-white/30 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-                  <img
-                    src={project.image_url}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-80 group-hover:opacity-100"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/40 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-700" />
-                  <div className="absolute bottom-0 left-0 w-full p-8 md:p-10 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700">
-                    <p className="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-100">
-                      View Project
-                    </p>
-                    <h3 className="text-2xl md:text-3xl font-extrabold text-white uppercase tracking-tighter leading-none">
-                      {project.title}
-                    </h3>
+                <Link
+                  href={`/project?id=${project.id}`}
+                  className="relative group block outline-none"
+                >
+                  <div className="aspect-[4/5] overflow-hidden bg-zinc-900 border border-white/10 relative transition-all duration-700 group-hover:border-white/30 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                    <img
+                      src={project.image_url}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-80 group-hover:opacity-100"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/40 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-700" />
+                    <div className="absolute bottom-0 left-0 w-full p-8 md:p-10 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700">
+                      <p className="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-100">
+                        View Project
+                      </p>
+                      <h3 className="text-2xl md:text-3xl font-extrabold text-white uppercase tracking-tighter leading-none">
+                        {project.title}
+                      </h3>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </motion.div>
             ))
           ) : (
             <div className="w-full px-6 text-gray-500 text-sm uppercase tracking-widest font-bold">
@@ -615,8 +712,11 @@ ${form.message}`;
       </footer>
 
       {/* Floating WhatsApp Button */}
-      <button
+      <motion.button
         onClick={() => setWaModalOpen(true)}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.94 }}
+        transition={{ type: "spring", stiffness: 320, damping: 20 }}
         className="fixed bottom-8 right-8 z-50 group flex items-center justify-center outline-none"
         aria-label="WhatsApp Enquiry"
       >
@@ -626,16 +726,27 @@ ${form.message}`;
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.374-5.03c0-5.445 4.429-9.876 9.88-9.876 2.64 0 5.122 1.03 6.988 2.896a9.825 9.825 0 012.893 6.991c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
           </svg>
         </div>
-      </button>
+      </motion.button>
 
       {/* Start Project WhatsApp Modal */}
-      {waModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            onClick={() => setWaModalOpen(false)}
-          />
-          <div className="relative bg-[#0a0a0a] border border-white/10 w-full max-w-md p-10 shadow-2xl transform transition-all">
+      <AnimatePresence>
+        {waModalOpen && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+              onClick={() => setWaModalOpen(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.35, ease: easeOutExpo }}
+              className="relative bg-[#0a0a0a] border border-white/10 w-full max-w-md p-10 shadow-2xl"
+            >
             <div className="flex justify-between items-start mb-8">
               <div>
                 <h3 className="text-2xl font-extrabold text-white uppercase tracking-tighter">
@@ -734,9 +845,10 @@ ${form.message}`;
                 </svg>
               </button>
             </form>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </main>
   );
 }
