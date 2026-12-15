@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { cleanupMediaUrls } from "@/lib/media";
+import { parseNumericId } from "@/lib/api";
 
 export async function GET(
   _request: Request,
@@ -9,8 +10,8 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId)) {
+    const numericId = parseNumericId(id);
+    if (!numericId) {
       return NextResponse.json({ error: "Invalid project ID" }, { status: 400 });
     }
 

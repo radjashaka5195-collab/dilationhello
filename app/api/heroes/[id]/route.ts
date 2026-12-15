@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { cleanupMediaUrls } from "@/lib/media";
+import { parseNumericId } from "@/lib/api";
 
 export async function PUT(
   request: Request,
@@ -14,8 +15,8 @@ export async function PUT(
 
   try {
     const { id } = await context.params;
-    const numericId = Number(id);
-    if (!Number.isInteger(numericId)) {
+    const numericId = parseNumericId(id);
+    if (!numericId) {
       return NextResponse.json({ error: "Invalid hero ID" }, { status: 400 });
     }
 

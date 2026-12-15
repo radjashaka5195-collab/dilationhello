@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-
-type TabType = "projects" | "heroes";
+import type { AdminTab } from "@/types";
 
 interface AdminRow {
   id: number;
@@ -14,7 +13,7 @@ interface AdminRow {
 }
 
 export default function AdminPage() {
-  const [tab, setTab] = useState<TabType>("projects");
+  const [tab, setTab] = useState<AdminTab>("projects");
   const [items, setItems] = useState<AdminRow[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();

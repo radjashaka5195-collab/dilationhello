@@ -3,19 +3,12 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-
-interface ProjectDetail {
-  id: number;
-  title: string;
-  description?: string | null;
-  image_url: string;
-  additional_images?: string[];
-}
+import type { ProjectItem } from "@/types";
 
 function ProjectDetailContent() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
-  const [project, setProject] = useState<ProjectDetail | null>(null);
+  const [project, setProject] = useState<ProjectItem | null>(null);
   const [loading, setLoading] = useState(() => Boolean(id));
 
   useEffect(() => {
@@ -26,7 +19,7 @@ function ProjectDetailContent() {
       try {
         const res = await fetch(`/api/projects/${id}`);
         if (active && res.ok) {
-          const data = (await res.json()) as ProjectDetail;
+          const data = (await res.json()) as ProjectItem;
           setProject(data);
         }
       } catch (err) {

@@ -8,18 +8,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-fade";
-
-interface HeroItem {
-  id: number;
-  image_url: string;
-}
-
-interface ProjectItem {
-  id: number;
-  title: string;
-  description?: string | null;
-  image_url: string;
-}
+import type { HeroItem, ProjectItem } from "@/types";
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
