@@ -107,7 +107,7 @@ ${form.message}`;
               className="flex flex-col items-center"
             >
               <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-[0.22em] uppercase bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-500">
-                DILATION.
+                DILATION
               </span>
               <span className="mt-3 text-[10px] font-bold uppercase tracking-[0.45em] text-gray-500">
                 Design &amp; Build
