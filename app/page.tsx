@@ -18,6 +18,7 @@ import type { HeroItem, ProjectItem } from "@/types";
 const easeOutExpo = [0.22, 1, 0.36, 1] as const;
 
 export default function HomePage() {
+  const [showSplash, setShowSplash] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [waModalOpen, setWaModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -42,6 +43,10 @@ export default function HomePage() {
   });
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setShowSplash(false);
+    }, 1350);
+
     (async () => {
       try {
         const [heroesRes, projectsRes] = await Promise.all([
@@ -60,6 +65,10 @@ export default function HomePage() {
         console.error("Failed to fetch initial data:", err);
       }
     })();
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const handleWaSubmit = (e: React.FormEvent) => {
@@ -81,6 +90,41 @@ ${form.message}`;
 
   return (
     <main className="bg-[#050505] text-gray-200 font-sans selection:bg-white selection:text-black">
+      {/* Minimalist Splash Screen */}
+      <AnimatePresence>
+        {showSplash && (
+          <motion.div
+            key="splash"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.65, ease: easeOutExpo } }}
+            className="fixed inset-0 z-[100] bg-[#050505] flex flex-col items-center justify-center px-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.6, ease: easeOutExpo }}
+              className="flex flex-col items-center"
+            >
+              <span className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-[0.22em] uppercase bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-500">
+                DILATION.
+              </span>
+              <span className="mt-3 text-[10px] font-bold uppercase tracking-[0.45em] text-gray-500">
+                Design &amp; Build
+              </span>
+              <div className="mt-8 w-36 h-px bg-white/15 overflow-hidden">
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 1.15, ease: easeOutExpo }}
+                  className="h-full w-full bg-white origin-left"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Scroll Progress Indicator */}
       <motion.div
         style={{ scaleX }}
