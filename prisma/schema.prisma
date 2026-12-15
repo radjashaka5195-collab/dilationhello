@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Hero {
+  id         Int      @id @default(autoincrement())
+  image_url  String   @db.Text
+  created_at DateTime @default(now())
+
+  @@map("heroes")
+}
+
+model Project {
+  id                Int      @id @default(autoincrement())
+  title             String   @db.VarChar(255)
+  description       String?  @db.Text
+  image_url         String   @db.Text
+  additional_images Json
+  created_at        DateTime @default(now())
+
+  @@map("projects")
+}
+
+model Media {
+  id         String   @id @default(cuid())
+  filename   String   @db.VarChar(255)
+  mime_type  String   @db.VarChar(100)
+  data       Bytes    @db.LongBlob
+  created_at DateTime @default(now())
+
+  @@map("media")
+}
+
+model AdminUser {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique @db.VarChar(255)
+  password_hash String   @db.VarChar(255)
+  created_at    DateTime @default(now())
+
+  @@map("admin_users")
+}

@@ -1,69 +1,718 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import AOS from "aos";
+import "aos/dist/aos.css";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, EffectFade } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/effect-fade";
+
+interface HeroItem {
+  id: number;
+  image_url: string;
+}
+
+interface ProjectItem {
+  id: number;
+  title: string;
+  description?: string | null;
+  image_url: string;
+}
+
+export default function HomePage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [waModalOpen, setWaModalOpen] = useState(false);
+  const [heroes, setHeroes] = useState<HeroItem[]>([]);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [form, setForm] = useState({
+    name: "",
+    service: "General Question",
+    location: "",
+    message: "",
+  });
+
+  useEffect(() => {
+    AOS.init({
+      once: true,
+      duration: 800,
+      offset: 50,
+      easing: "ease-out-cubic",
+    });
+
+    (async () => {
+      try {
+        const [heroesRes, projectsRes] = await Promise.all([
+          fetch("/api/heroes"),
+          fetch("/api/projects"),
+        ]);
+        if (heroesRes.ok) {
+          const heroesData = (await heroesRes.json()) as HeroItem[];
+          setHeroes(heroesData);
+        }
+        if (projectsRes.ok) {
+          const projectsData = (await projectsRes.json()) as ProjectItem[];
+          setProjects(projectsData);
+        }
+      } catch (err) {
+        console.error("Failed to fetch initial data:", err);
+      }
+    })();
+  }, []);
+
+  const handleWaSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const message = `Halo Admin Dilation, perkenalkan saya *${form.name}*.
+
+Saya tertarik dengan layanan: *${form.service}*
+Lokasi Proyek: *${form.location}*
+
+Detail Pesan/Keluhan:
+${form.message}`;
+
+    window.open(
+      `https://wa.me/6285742337452?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+    setWaModalOpen(false);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <main className="bg-[#050505] text-gray-200 font-sans selection:bg-white selection:text-black">
+      {/* Ambient Background Glow */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-white/[0.02] blur-[120px] rounded-full" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-white/[0.02] blur-[120px] rounded-full" />
+      </div>
+
+      {/* Navbar */}
+      <nav
+        className="fixed w-full z-50 bg-transparent transition-all duration-300"
+        data-aos="fade-down"
+      >
+        <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+          <a
+            href="#"
+            className="text-xl md:text-2xl font-extrabold tracking-widest uppercase z-50 relative bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400"
+          >
+            DILATION.
+          </a>
+
+          <div className="hidden md:flex space-x-10 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-400">
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="#about"
+              className="hover:text-white transition-colors duration-300 relative group"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
+              About
+              <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
+            </a>
             <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="#project"
+              className="hover:text-white transition-colors duration-300 relative group"
             >
-              Learning
-            </a>{" "}
-            center.
+              Project
+              <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
+            </a>
+            <a
+              href="#contact"
+              className="hover:text-white transition-colors duration-300 relative group"
+            >
+              Contact
+              <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
+            </a>
+          </div>
+
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="md:hidden z-50 focus:outline-none text-white"
+            aria-label="Toggle Menu"
+          >
+            <svg
+              className="w-8 h-8"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
+                d={
+                  menuOpen
+                    ? "M6 18L18 6M6 6l12 12"
+                    : "M4 6h16M4 12h16m-7 6h7"
+                }
+              />
+            </svg>
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        <div
+          className={`fixed inset-0 bg-black/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center space-y-10 transition-all duration-500 ${
+            menuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <a
+            href="#about"
+            onClick={() => setMenuOpen(false)}
+            className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
+          >
+            About
+          </a>
+          <a
+            href="#project"
+            onClick={() => setMenuOpen(false)}
+            className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
+          >
+            Project
+          </a>
+          <a
+            href="#contact"
+            onClick={() => setMenuOpen(false)}
+            className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
+          >
+            Contact
+          </a>
+          <p className="text-[10px] text-gray-600 absolute bottom-10 uppercase tracking-[0.3em]">
+            © Dilation Design
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </nav>
+
+      {/* Hero Section */}
+      <header className="relative w-full h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <Swiper
+            modules={[Autoplay, EffectFade]}
+            effect="fade"
+            speed={1500}
+            autoplay={{ delay: 3000, disableOnInteraction: false }}
+            loop={true}
+            className="h-full w-full"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {heroes.length > 0 ? (
+              heroes.map((hero) => (
+                <SwiperSlide key={hero.id} className="relative">
+                  <img
+                    src={hero.image_url}
+                    className="w-full h-full object-cover scale-105 animate-[kenburns_20s_ease-out_infinite]"
+                    alt="Hero Image"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/50 to-black/30" />
+                </SwiperSlide>
+              ))
+            ) : (
+              <SwiperSlide className="relative bg-zinc-900">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/50 to-black/30" />
+              </SwiperSlide>
+            )}
+          </Swiper>
         </div>
-      </main>
-    </div>
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 mt-20 pointer-events-none">
+          <div className="pointer-events-auto">
+            <p
+              className="text-[10px] md:text-xs font-bold uppercase tracking-[0.4em] text-white/70 mb-6 flex items-center gap-4"
+              data-aos="fade-up"
+            >
+              <span className="w-8 h-px bg-white/50" />
+              Dilation Design &amp; Build
+            </p>
+            <h1
+              className="text-4xl sm:text-6xl md:text-8xl font-extrabold tracking-tighter mb-8 leading-[1.1] uppercase"
+              data-aos="fade-up"
+              data-aos-delay="100"
+            >
+              <span className="text-gray-400">WE </span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-gray-400">
+                DESIGN
+              </span>{" "}
+              <br />
+              <span className="text-gray-400">THAT </span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-white drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
+                ENHANCE
+              </span>{" "}
+              <br />
+              <span className="text-gray-400">HUMAN </span>
+              <span className="relative inline-block">
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-100 to-white drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
+                  XPERIENCE
+                </span>
+                <span className="absolute -bottom-1 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+              </span>
+            </h1>
+            <p
+              className="text-gray-400 max-w-lg text-sm md:text-lg leading-relaxed mb-12 font-light"
+              data-aos="fade-up"
+              data-aos-delay="200"
+            >
+              Based in Indonesia. Mengintegrasikan kreativitas, teknologi, dan
+              profesionalisme untuk menciptakan ruang yang bernilai tinggi.
+            </p>
+            <div data-aos="fade-up" data-aos-delay="300">
+              <a
+                href="#project"
+                className="group inline-flex items-center gap-4 border border-white/20 bg-white/5 backdrop-blur-sm px-8 py-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-500"
+              >
+                View Projects
+                <span className="group-hover:translate-x-1 transition-transform duration-300">
+                  →
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* About Section */}
+      <section
+        id="about"
+        className="relative py-24 md:py-40 px-6 overflow-hidden"
+      >
+        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[600px] h-[600px] bg-white/[0.015] blur-[150px] rounded-full pointer-events-none" />
+        <div className="max-w-7xl mx-auto relative z-10">
+          {/* Profile */}
+          <div className="grid md:grid-cols-2 gap-16 md:gap-24 items-start mb-40">
+            <div data-aos="fade-right">
+              <h2 className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">
+                <span className="w-6 h-px bg-gray-500" /> Profile
+              </h2>
+              <h3 className="text-4xl md:text-6xl font-extrabold tracking-tighter leading-[1.1] text-white">
+                Lebih dari <br />
+                <span className="text-gray-600">sekadar tempat.</span>
+              </h3>
+            </div>
+            <div
+              data-aos="fade-left"
+              data-aos-delay="100"
+              className="space-y-8 text-gray-400 font-light leading-relaxed text-sm md:text-base border-l border-white/10 pl-6 md:pl-10"
+            >
+              <p>
+                Dilation dimulai dengan sebuah impian untuk menciptakan
+                ruang-ruang yang tidak hanya fungsional, tetapi juga
+                menginspirasi. Ketika kami melihat banyaknya proyek desain yang
+                tidak memenuhi ekspektasi klien dalam hal kualitas dan
+                efisiensi, kami merasa perlu ada perubahan.
+              </p>
+              <p>
+                Dengan keahlian dalam desain dan semangat untuk inovasi, kami
+                membangun Dilation dengan satu visi: memberikan solusi desain
+                dan konstruksi yang terintegrasi, efisien, dan inovatif. Kami
+                bekerja hand-in-hand dengan klien untuk memastikan setiap visi
+                terwujud optimal.
+              </p>
+            </div>
+          </div>
+
+          {/* Scope of Work */}
+          <div className="mb-40">
+            <div
+              className="flex flex-col items-center text-center mb-16"
+              data-aos="fade-up"
+            >
+              <h2 className="text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-4">
+                Scope of Work
+              </h2>
+              <div className="w-10 h-px bg-white/20" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div
+                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
+                data-aos="fade-up"
+              >
+                <h4 className="text-gray-500 text-xs font-bold mb-4 uppercase tracking-widest">
+                  01
+                </h4>
+                <h3 className="text-xl font-bold mb-4 uppercase tracking-widest text-white group-hover:text-gray-300 transition-colors">
+                  Architecture &amp; Interior
+                </h3>
+                <p className="text-gray-500 font-light text-sm leading-relaxed">
+                  Menyajikan desain yang tidak hanya fungsional tetapi juga
+                  estetis, memberikan solusi unik dan menarik untuk hunian maupun
+                  komersial.
+                </p>
+              </div>
+              <div
+                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
+                data-aos="fade-up"
+                data-aos-delay="100"
+              >
+                <h4 className="text-gray-500 text-xs font-bold mb-4 uppercase tracking-widest">
+                  02
+                </h4>
+                <h3 className="text-xl font-bold mb-4 uppercase tracking-widest text-white group-hover:text-gray-300 transition-colors">
+                  Construction &amp; Build
+                </h3>
+                <p className="text-gray-500 font-light text-sm leading-relaxed">
+                  Eksekusi pembangunan yang efisien dengan teknologi modern,
+                  memastikan proyek selesai tepat waktu dan sesuai anggaran.
+                </p>
+              </div>
+              <div
+                className="group p-10 border border-white/5 bg-gradient-to-b from-white/[0.03] to-transparent hover:border-white/20 hover:bg-white/[0.05] transition-all duration-500"
+                data-aos="fade-up"
+                data-aos-delay="200"
+              >
+                <h4 className="text-gray-500 text-xs font-bold mb-4 uppercase tracking-widest">
+                  03
+                </h4>
+                <h3 className="text-xl font-bold mb-4 uppercase tracking-widest text-white group-hover:text-gray-300 transition-colors">
+                  Project Consulting
+                </h3>
+                <p className="text-gray-500 font-light text-sm leading-relaxed">
+                  Pendampingan dan pengawasan proyek secara transparan. Klien
+                  selalu tahu progres yang terjadi dengan komunikasi yang
+                  terbuka.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Work Phase */}
+          <div>
+            <div
+              className="mb-20 flex flex-col md:flex-row justify-between items-start md:items-end border-b border-white/10 pb-10"
+              data-aos="fade-up"
+            >
+              <div>
+                <h2 className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-4">
+                  <span className="w-6 h-px bg-gray-500" /> Work Phase
+                </h2>
+                <h3 className="text-4xl md:text-6xl font-extrabold tracking-tighter text-white">
+                  How We Create.
+                </h3>
+              </div>
+              <p className="text-gray-500 font-light text-sm max-w-sm mt-6 md:mt-0 md:text-right leading-relaxed uppercase tracking-widest">
+                Seamless integration from concept to construction.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-y-16 gap-x-12 relative">
+              <div className="hidden md:block absolute top-[4.5rem] left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent z-0" />
+
+              <div className="relative z-10 group" data-aos="fade-up">
+                <div className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700">
+                  <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
+                    01
+                  </span>
+                </div>
+                <div className="text-center md:text-left">
+                  <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
+                    Vision &amp; Concept
+                  </h4>
+                  <p className="text-gray-500 font-light text-sm leading-relaxed">
+                    Konsultasi mendalam untuk mendengarkan visi Anda, memadukannya
+                    dengan inovasi untuk tata ruang fungsional.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className="relative z-10 group"
+                data-aos="fade-up"
+                data-aos-delay="100"
+              >
+                <div className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700">
+                  <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
+                    02
+                  </span>
+                </div>
+                <div className="text-center md:text-left">
+                  <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
+                    Detailed Design
+                  </h4>
+                  <p className="text-gray-500 font-light text-sm leading-relaxed">
+                    Pengembangan desain teknis (DED), 3D visual, dan spek material
+                    presisi menggunakan alat desain terbaru.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className="relative z-10 group"
+                data-aos="fade-up"
+                data-aos-delay="200"
+              >
+                <div className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700">
+                  <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
+                    03
+                  </span>
+                </div>
+                <div className="text-center md:text-left">
+                  <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
+                    Construction
+                  </h4>
+                  <p className="text-gray-500 font-light text-sm leading-relaxed">
+                    Eksekusi pembangunan dengan standar tinggi, memastikan proyek
+                    selesai tepat waktu sesuai anggaran.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Portfolio / Selected Works Section */}
+      <section
+        id="project"
+        className="relative py-32 border-t border-white/10 overflow-hidden"
+      >
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-white/[0.015] blur-[150px] rounded-full pointer-events-none" />
+        <div
+          className="max-w-7xl mx-auto px-6 mb-16 flex justify-between items-end relative z-10"
+          data-aos="fade-up"
+        >
+          <div>
+            <h2 className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-4">
+              <span className="w-6 h-px bg-gray-500" /> Portfolio
+            </h2>
+            <h3 className="text-3xl md:text-5xl font-extrabold uppercase tracking-tighter text-white">
+              Selected Works
+            </h3>
+          </div>
+          <p className="text-[10px] md:text-xs text-gray-500 uppercase tracking-widest hidden md:block">
+            Swipe to explore →
+          </p>
+        </div>
+
+        <div className="flex overflow-x-auto gap-8 px-6 pb-12 snap-x snap-mandatory no-scrollbar w-full relative z-10">
+          {projects.length > 0 ? (
+            projects.map((project, index) => (
+              <Link
+                key={project.id}
+                href={`/project?id=${project.id}`}
+                className="relative flex-shrink-0 w-[85vw] md:w-[500px] snap-center group block outline-none"
+                data-aos="fade-up"
+                data-aos-delay={100 * index}
+              >
+                <div className="aspect-[4/5] overflow-hidden bg-zinc-900 border border-white/10 relative transition-all duration-700 group-hover:border-white/30 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                  <img
+                    src={project.image_url}
+                    alt={project.title}
+                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-80 group-hover:opacity-100"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/40 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-700" />
+                  <div className="absolute bottom-0 left-0 w-full p-8 md:p-10 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700">
+                    <p className="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-100">
+                      View Project
+                    </p>
+                    <h3 className="text-2xl md:text-3xl font-extrabold text-white uppercase tracking-tighter leading-none">
+                      {project.title}
+                    </h3>
+                  </div>
+                </div>
+              </Link>
+            ))
+          ) : (
+            <div className="w-full px-6 text-gray-500 text-sm uppercase tracking-widest font-bold">
+              Belum ada project.
+            </div>
+          )}
+          <div className="w-6 flex-shrink-0" />
+        </div>
+      </section>
+
+      {/* Footer / Contact */}
+      <footer
+        id="contact"
+        className="relative pt-32 pb-10 border-t border-white/5 bg-[#020202] overflow-hidden"
+      >
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-white/[0.02] blur-[150px] rounded-t-[100%] pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-start relative z-10 mb-24">
+          <div>
+            <h2 className="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
+              DILATION.
+            </h2>
+            <p className="text-gray-400 font-light text-sm md:text-base max-w-sm leading-relaxed mb-10">
+              We <span className="text-white">design</span> that{" "}
+              <span className="text-white">enhance</span> human{" "}
+              <span className="text-white">xperience</span>. Dilation Design
+              &amp; Build.
+            </p>
+            <div className="space-y-6 text-sm font-light text-gray-400">
+              <div className="flex items-start gap-4">
+                <span className="text-white mt-1">📍</span>
+                <p>
+                  Perum Villa Joyo Agung L30,
+                  <br />
+                  Tlogomas, Malang
+                </p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="text-white">✉️</span>
+                <p>hellodilation@gmail.com</p>
+              </div>
+              <div className="flex items-center gap-4">
+                <span className="text-white">📞</span>
+                <p>085742337452</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="md:text-right flex flex-col md:items-end">
+            <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white mb-8">
+              Connect With Us
+            </h3>
+            <div className="flex flex-col gap-6 mb-16 text-xs md:text-sm font-bold uppercase tracking-widest text-gray-500">
+              <a
+                href="https://instagram.com/dilation.design"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors duration-300 relative group inline-block"
+              >
+                Instagram (@dilation.design)
+                <span className="absolute -bottom-2 right-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
+              </a>
+              <button
+                onClick={() => setWaModalOpen(true)}
+                className="hover:text-white transition-colors duration-300 relative group inline-block text-left md:text-right"
+              >
+                WhatsApp (Enquiries)
+                <span className="absolute -bottom-2 right-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 relative z-10">
+          <p className="text-[10px] text-gray-600 uppercase tracking-[0.3em]">
+            © 2026 Dilation.id
+          </p>
+          <Link
+            href="/masuk-admin"
+            className="text-[10px] text-gray-700 uppercase tracking-widest hover:text-gray-400 transition-colors mt-4 md:mt-0"
+          >
+            Admin Login
+          </Link>
+        </div>
+      </footer>
+
+      {/* Floating WhatsApp Button */}
+      <button
+        onClick={() => setWaModalOpen(true)}
+        className="fixed bottom-8 right-8 z-50 group flex items-center justify-center outline-none"
+        aria-label="WhatsApp Enquiry"
+      >
+        <div className="absolute inset-0 bg-[#25D366] rounded-full animate-ping opacity-40 group-hover:opacity-60 transition-opacity duration-300" />
+        <div className="relative bg-[#25D366] hover:bg-[#128C7E] text-white p-4 rounded-full shadow-[0_10px_30px_rgba(37,211,102,0.3)] transition-colors duration-300">
+          <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.374-5.03c0-5.445 4.429-9.876 9.88-9.876 2.64 0 5.122 1.03 6.988 2.896a9.825 9.825 0 012.893 6.991c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+        </div>
+      </button>
+
+      {/* Start Project WhatsApp Modal */}
+      {waModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setWaModalOpen(false)}
+          />
+          <div className="relative bg-[#0a0a0a] border border-white/10 w-full max-w-md p-10 shadow-2xl transform transition-all">
+            <div className="flex justify-between items-start mb-8">
+              <div>
+                <h3 className="text-2xl font-extrabold text-white uppercase tracking-tighter">
+                  Start Project
+                </h3>
+                <p className="text-xs text-gray-500 mt-2 font-light">
+                  Isi form untuk terhubung dengan Admin.
+                </p>
+              </div>
+              <button
+                onClick={() => setWaModalOpen(false)}
+                className="text-gray-500 hover:text-white text-3xl transition-colors"
+              >
+                ×
+              </button>
+            </div>
+            <form onSubmit={handleWaSubmit} className="space-y-6">
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">
+                  Nama Anda
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full bg-black/50 border border-white/10 text-white px-5 py-4 text-sm focus:outline-none focus:border-white/50 transition-colors placeholder-gray-700"
+                  placeholder="Nama Lengkap"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">
+                  Kebutuhan
+                </label>
+                <select
+                  value={form.service}
+                  onChange={(e) => setForm({ ...form, service: e.target.value })}
+                  className="w-full bg-black/50 border border-white/10 text-white px-5 py-4 text-sm focus:outline-none focus:border-white/50 transition-colors"
+                >
+                  <option value="General Question">Tanya-tanya dulu</option>
+                  <option value="Architectural Design">
+                    Jasa Desain Arsitek
+                  </option>
+                  <option value="Interior Design">Desain Interior</option>
+                  <option value="Construction">
+                    Kontraktor (Bangun Fisik)
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">
+                  Lokasi Proyek
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.location}
+                  onChange={(e) =>
+                    setForm({ ...form, location: e.target.value })
+                  }
+                  className="w-full bg-black/50 border border-white/10 text-white px-5 py-4 text-sm focus:outline-none focus:border-white/50 transition-colors placeholder-gray-700"
+                  placeholder="Kota / Daerah"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3">
+                  Pesan/Keluhan
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.message}
+                  onChange={(e) =>
+                    setForm({ ...form, message: e.target.value })
+                  }
+                  className="w-full bg-black/50 border border-white/10 text-white px-5 py-4 text-sm focus:outline-none focus:border-white/50 transition-colors placeholder-gray-700"
+                  placeholder="Ceritakan rencana Anda..."
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-white text-black font-extrabold uppercase tracking-widest py-5 hover:bg-gray-200 transition duration-300 flex justify-center items-center gap-3 mt-4 text-xs"
+              >
+                <span>Kirim ke WhatsApp</span>
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M14 5l7 7m0 0l-7 7m7-7H3"
+                  />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </main>
   );
 }
