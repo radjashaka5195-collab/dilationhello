@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
@@ -13,41 +13,26 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/effect-fade";
+import { buildResponsiveSrcSet } from "@/lib/images";
 import type { HeroItem, ProjectItem } from "@/types";
 
 const easeOutExpo = [0.22, 1, 0.36, 1] as const;
 
-function buildResponsiveSrcSet(url: string, widths: number[]): string | undefined {
-  if (!url.includes("images.unsplash.com")) return undefined;
-  return widths
-    .map((w) => {
-      try {
-        const parsed = new URL(url);
-        parsed.searchParams.set("w", String(w));
-        parsed.searchParams.set("q", w <= 800 ? "70" : "80");
-        parsed.searchParams.set("auto", "format");
-        return `${parsed.toString()} ${w}w`;
-      } catch {
-        return "";
-      }
-    })
-    .filter(Boolean)
-    .join(", ");
-}
-
 export default function HomePage() {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [waModalOpen, setWaModalOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [heroes, setHeroes] = useState<HeroItem[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [loadingProjects, setLoadingProjects] = useState(true);
   const [form, setForm] = useState({
     name: "",
     service: "General Question",
     location: "",
     message: "",
   });
+  const projectsTrackRef = useRef<HTMLDivElement>(null);
 
   const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -61,9 +46,19 @@ export default function HomePage() {
   });
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    let timer: number | undefined;
+    try {
+      const seen = sessionStorage.getItem("dilation_splash_seen");
+      if (!seen) {
+        setShowSplash(true);
+        sessionStorage.setItem("dilation_splash_seen", "1");
+        timer = window.setTimeout(() => {
+          setShowSplash(false);
+        }, 1300);
+      }
+    } catch {
       setShowSplash(false);
-    }, 1350);
+    }
 
     (async () => {
       try {
@@ -81,13 +76,46 @@ export default function HomePage() {
         }
       } catch (err) {
         console.error("Failed to fetch initial data:", err);
+      } finally {
+        setLoadingProjects(false);
       }
     })();
 
     return () => {
-      window.clearTimeout(timer);
+      if (timer) window.clearTimeout(timer);
     };
   }, []);
+
+  // Scroll lock & Escape key handler untuk modal & mobile menu
+  useEffect(() => {
+    if (!waModalOpen && !menuOpen && !showSplash) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setWaModalOpen(false);
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [waModalOpen, menuOpen, showSplash]);
+
+  const scrollProjects = (direction: "prev" | "next") => {
+    const el = projectsTrackRef.current;
+    if (!el) return;
+    const distance = Math.min(el.clientWidth * 0.75, 532);
+    el.scrollBy({
+      left: direction === "next" ? distance : -distance,
+      behavior: "smooth",
+    });
+  };
 
   const handleWaSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -616,13 +644,48 @@ ${form.message}`;
               Selected Works
             </h3>
           </div>
-          <p className="text-[10px] md:text-xs text-gray-500 uppercase tracking-widest hidden md:block">
-            Swipe to explore →
-          </p>
+          <div className="hidden md:flex items-center gap-3">
+            <span className="text-[10px] text-gray-500 uppercase tracking-widest mr-2">
+              Explore
+            </span>
+            <button
+              type="button"
+              onClick={() => scrollProjects("prev")}
+              aria-label="Geser proyek ke kiri"
+              className="w-10 h-10 border border-white/15 flex items-center justify-center text-gray-300 hover:bg-white hover:text-black transition-colors"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollProjects("next")}
+              aria-label="Geser proyek ke kanan"
+              className="w-10 h-10 border border-white/15 flex items-center justify-center text-gray-300 hover:bg-white hover:text-black transition-colors"
+            >
+              →
+            </button>
+          </div>
         </motion.div>
 
-        <div className="flex overflow-x-auto gap-8 px-6 pb-12 snap-x snap-mandatory no-scrollbar w-full relative z-10">
-          {projects.length > 0 ? (
+        <div
+          ref={projectsTrackRef}
+          className="flex overflow-x-auto gap-8 px-6 pb-12 snap-x snap-mandatory no-scrollbar w-full relative z-10"
+        >
+          {loadingProjects ? (
+            [0, 1, 2].map((skeletonIdx) => (
+              <div
+                key={skeletonIdx}
+                className="flex-shrink-0 w-[85vw] md:w-[500px] snap-center"
+              >
+                <div className="aspect-[4/5] bg-zinc-900 border border-white/10 animate-pulse relative">
+                  <div className="absolute bottom-8 left-8 right-8 space-y-3">
+                    <div className="h-3 w-20 bg-white/10" />
+                    <div className="h-7 w-2/3 bg-white/10" />
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : projects.length > 0 ? (
             projects.map((project, index) => (
               <motion.div
                 key={project.id}

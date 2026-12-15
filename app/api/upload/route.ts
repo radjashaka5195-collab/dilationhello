@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
+import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/images";
 
 export async function POST(request: Request) {
   const session = await getAdminSession();
@@ -23,6 +24,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Hanya file gambar yang diperbolehkan" },
         { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran gambar maksimal 4 MB. Silakan kompres terlebih dahulu." },
+        { status: 413 }
       );
     }
 

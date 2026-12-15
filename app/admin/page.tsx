@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/images";
 import type { AdminTab } from "@/types";
 
 interface AdminRow {
@@ -10,6 +11,11 @@ interface AdminRow {
   description?: string | null;
   image_url: string;
   additional_images?: string[];
+}
+
+interface ToastState {
+  type: "success" | "error";
+  message: string;
 }
 
 export default function AdminPage() {
@@ -23,13 +29,37 @@ export default function AdminPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [mainFile, setMainFile] = useState<File | null>(null);
+  const [mainPreviewUrl, setMainPreviewUrl] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState("");
   const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [existingGallery, setExistingGallery] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<AdminRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   const mainFileRef = useRef<HTMLInputElement>(null);
   const galleryFileRef = useRef<HTMLInputElement>(null);
+
+  const showToast = useCallback((type: "success" | "error", message: string) => {
+    setToast({ type, message });
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  useEffect(() => {
+    if (!mainFile) {
+      setMainPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(mainFile);
+    setMainPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [mainFile]);
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
@@ -80,15 +110,26 @@ export default function AdminPage() {
     router.push("/masuk-admin");
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Yakin ingin menghapus data ini?")) return;
-    const res = await fetch(`/api/${tab}/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
-      alert("Gagal menghapus data: " + (err.error || "Unknown error"));
-      return;
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/${tab}/${deleteTarget.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const err = (await res.json()) as { error?: string };
+        showToast("error", "Gagal menghapus data: " + (err.error || "Unknown error"));
+        return;
+      }
+      showToast("success", "Data berhasil dihapus.");
+      setDeleteTarget(null);
+      fetchItems();
+    } catch {
+      showToast("error", "Terjadi kesalahan jaringan saat menghapus data.");
+    } finally {
+      setDeleting(false);
     }
-    fetchItems();
   };
 
   const openModal = (item: AdminRow | null = null) => {
@@ -140,7 +181,8 @@ export default function AdminPage() {
         try {
           finalImageUrl = await uploadImage(mainFile);
         } catch (err) {
-          alert(
+          showToast(
+            "error",
             "Gagal mengunggah gambar utama: " +
               (err instanceof Error ? err.message : "Unknown error")
           );
@@ -155,7 +197,8 @@ export default function AdminPage() {
             const url = await uploadImage(file);
             finalGallery.push(url);
           } catch (err) {
-            alert(
+            showToast(
+              "error",
               "Gagal mengunggah gambar tambahan: " +
                 (err instanceof Error ? err.message : "Unknown error")
             );
@@ -164,7 +207,7 @@ export default function AdminPage() {
       }
 
       if (!finalImageUrl) {
-        alert("Gambar utama harus diisi!");
+        showToast("error", "Gambar utama harus diisi.");
         setSaving(false);
         return;
       }
@@ -189,9 +232,13 @@ export default function AdminPage() {
 
       if (!res.ok) {
         const err = (await res.json()) as { error?: string };
-        alert("Gagal menyimpan: " + (err.error || "Unknown error"));
+        showToast("error", "Gagal menyimpan: " + (err.error || "Unknown error"));
       } else {
         setModalOpen(false);
+        showToast(
+          "success",
+          editingItem ? "Data berhasil diperbarui." : "Data baru berhasil ditambahkan."
+        );
         fetchItems();
       }
     } finally {
@@ -302,7 +349,7 @@ export default function AdminPage() {
                         Edit
                       </button>
                       <button
-                        onClick={() => handleDelete(item.id)}
+                        onClick={() => setDeleteTarget(item)}
                         className="text-red-500 hover:text-red-400"
                       >
                         Hapus
@@ -373,9 +420,33 @@ export default function AdminPage() {
                     type="file"
                     accept="image/*"
                     ref={mainFileRef}
-                    onChange={(e) => setMainFile(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      if (file && file.size > MAX_UPLOAD_SIZE_BYTES) {
+                        showToast(
+                          "error",
+                          "Ukuran gambar utama maksimal 4 MB."
+                        );
+                        e.target.value = "";
+                        setMainFile(null);
+                        return;
+                      }
+                      setMainFile(file);
+                    }}
                     className="w-full bg-black border border-white/20 text-white px-4 py-3 text-sm focus:outline-none focus:border-white transition file:mr-4 file:py-2 file:px-4 file:rounded-none file:border-0 file:text-xs file:font-bold file:uppercase file:bg-white file:text-black hover:file:bg-gray-200"
                   />
+                  <p className="mt-2 text-[10px] uppercase tracking-widest text-gray-500">
+                    Maks. 4 MB per gambar (disimpan ke TiDB Cloud).
+                  </p>
+                  {mainPreviewUrl && (
+                    <div className="mt-4 aspect-video bg-gray-900 border border-white/10 overflow-hidden">
+                      <img
+                        src={mainPreviewUrl}
+                        alt="Preview gambar utama"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
                   {!mainFile && (
                     <div className="mt-4">
                       <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
@@ -391,8 +462,12 @@ export default function AdminPage() {
                     </div>
                   )}
                   {imageUrl && !mainFile && (
-                    <div className="mt-2 text-xs text-gray-500 truncate">
-                      Preview URL: {imageUrl}
+                    <div className="mt-4 aspect-video bg-gray-900 border border-white/10 overflow-hidden">
+                      <img
+                        src={imageUrl}
+                        alt="Preview URL gambar"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   )}
                 </div>
@@ -412,7 +487,20 @@ export default function AdminPage() {
                       ref={galleryFileRef}
                       onChange={(e) => {
                         if (e.target.files) {
-                          setGalleryFiles(Array.from(e.target.files));
+                          const selected = Array.from(e.target.files);
+                          const oversized = selected.filter(
+                            (f) => f.size > MAX_UPLOAD_SIZE_BYTES
+                          );
+                          const valid = selected.filter(
+                            (f) => f.size <= MAX_UPLOAD_SIZE_BYTES
+                          );
+                          if (oversized.length > 0) {
+                            showToast(
+                              "error",
+                              `${oversized.length} file dilewati karena melebihi 4 MB.`
+                            );
+                          }
+                          setGalleryFiles(valid);
                         }
                       }}
                       className="w-full bg-black border border-white/20 text-white px-4 py-3 text-sm focus:outline-none focus:border-white transition file:mr-4 file:py-2 file:px-4 file:rounded-none file:border-0 file:text-xs file:font-bold file:uppercase file:bg-white file:text-black hover:file:bg-gray-200"
@@ -467,6 +555,55 @@ export default function AdminPage() {
               </button>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Custom Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/85 z-[60] flex items-center justify-center p-4">
+          <div className="bg-[#121212] border border-white/15 w-full max-w-sm p-6">
+            <h3 className="text-sm font-bold uppercase tracking-widest mb-3">
+              Konfirmasi Hapus
+            </h3>
+            <p className="text-xs text-gray-400 leading-relaxed mb-6">
+              Yakin ingin menghapus{" "}
+              <span className="text-white font-semibold">
+                {deleteTarget.title || "banner ini"}
+              </span>
+              ? Tindakan ini tidak bisa dibatalkan.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest border border-white/20 text-gray-300 hover:text-white transition"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDeleteConfirm}
+                className="px-4 py-2 text-[10px] font-bold uppercase tracking-widest bg-red-600 text-white hover:bg-red-500 transition disabled:opacity-50"
+              >
+                {deleting ? "Menghapus..." : "Hapus"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-6 right-6 z-[70] px-5 py-3 border text-xs font-semibold tracking-wide shadow-2xl ${
+            toast.type === "success"
+              ? "bg-black border-[#25D366]/60 text-[#25D366]"
+              : "bg-black border-red-500/60 text-red-400"
+          }`}
+        >
+          {toast.message}
         </div>
       )}
     </div>
