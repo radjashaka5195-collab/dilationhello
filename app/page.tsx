@@ -548,13 +548,13 @@ ${form.message}`;
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   transition={{ type: "spring", stiffness: 250, damping: 20 }}
-                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
+                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
                 >
                   <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
                     01
                   </span>
                 </motion.div>
-                <div className="text-center md:text-left">
+                <div className="text-center">
                   <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
                     Vision &amp; Concept
                   </h4>
@@ -575,13 +575,13 @@ ${form.message}`;
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   transition={{ type: "spring", stiffness: 250, damping: 20 }}
-                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
+                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
                 >
                   <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
                     02
                   </span>
                 </motion.div>
-                <div className="text-center md:text-left">
+                <div className="text-center">
                   <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
                     Detailed Design
                   </h4>
@@ -602,13 +602,13 @@ ${form.message}`;
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   transition={{ type: "spring", stiffness: 250, damping: 20 }}
-                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto md:mx-0 group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
+                  className="w-24 h-24 md:w-36 md:h-36 bg-[#050505] border border-white/10 rounded-full flex items-center justify-center mb-8 mx-auto group-hover:border-white/40 group-hover:shadow-[0_0_30px_rgba(255,255,255,0.05)] transition-all duration-700"
                 >
                   <span className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white/30 to-transparent group-hover:from-white group-hover:to-gray-500 transition-all duration-500">
                     03
                   </span>
                 </motion.div>
-                <div className="text-center md:text-left">
+                <div className="text-center">
                   <h4 className="text-xl font-bold mb-4 uppercase tracking-widest text-white">
                     Construction
                   </h4>
