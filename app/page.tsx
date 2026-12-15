@@ -738,110 +738,204 @@ ${form.message}`;
       {/* Footer / Contact */}
       <footer
         id="contact"
-        className="relative pt-32 pb-10 border-t border-white/5 bg-[#020202] overflow-hidden"
+        className="relative pt-24 md:pt-32 pb-10 border-t border-white/10 bg-[#020202] overflow-hidden"
       >
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-white/[0.02] blur-[150px] rounded-t-[100%] pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-start relative z-10 mb-24">
-          <div>
-            <h2 className="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
-              DILATION.
-            </h2>
-            <p className="text-gray-400 font-light text-sm md:text-base max-w-sm leading-relaxed mb-10">
-              We <span className="text-white">design</span> that{" "}
-              <span className="text-white">enhance</span> human{" "}
-              <span className="text-white">xperience</span>. Dilation Design
-              &amp; Build.
-            </p>
-            <div className="space-y-6 text-sm font-light text-gray-400">
-              <div className="flex items-start gap-4">
-                <svg
-                  className="w-4 h-4 text-white mt-1 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                <p>
-                  Perum Villa Joyo Agung L30,
-                  <br />
-                  Tlogomas, Malang
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <svg
-                  className="w-4 h-4 text-white shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <p>hellodilation@gmail.com</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <svg
-                  className="w-4 h-4 text-white shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-                <p>085742337452</p>
-              </div>
-            </div>
-          </div>
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-white/[0.025] blur-[160px] rounded-t-[100%] pointer-events-none" />
 
-          <div className="md:text-right flex flex-col md:items-end">
-            <h3 className="text-xs font-bold uppercase tracking-[0.3em] text-white mb-8">
-              Connect With Us
-            </h3>
-            <div className="flex flex-col gap-6 mb-16 text-xs md:text-sm font-bold uppercase tracking-widest text-gray-500">
-              <a
-                href="https://instagram.com/dilation.design"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition-colors duration-300 relative group inline-block"
-              >
-                Instagram (@dilation.design)
-                <span className="absolute -bottom-2 right-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
-              </a>
-              <button
-                onClick={() => setWaModalOpen(true)}
-                className="hover:text-white transition-colors duration-300 relative group inline-block text-left md:text-right"
-              >
-                WhatsApp (Enquiries)
-                <span className="absolute -bottom-2 right-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 relative z-10">
-          <p className="text-[10px] text-gray-600 uppercase tracking-[0.3em]">
-            © 2026 Dilation.id
-          </p>
-          <Link
-            href="/masuk-admin"
-            className="text-[10px] text-gray-700 uppercase tracking-widest hover:text-gray-400 transition-colors mt-4 md:mt-0"
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          {/* Top CTA Band */}
+          <motion.div
+            initial={{ y: 24, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.75, ease: easeOutExpo }}
+            className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-16 md:pb-20 border-b border-white/10"
           >
-            Admin Login
-          </Link>
+            <div className="max-w-2xl">
+              <p className="flex items-center gap-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.3em] text-gray-500 mb-5">
+                <span className="w-6 h-px bg-gray-500" /> Start a Conversation
+              </p>
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tighter leading-[1.05] text-white">
+                Let&apos;s build something{" "}
+                <span className="text-gray-500">timeless.</span>
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setWaModalOpen(true)}
+              className="group inline-flex items-center justify-center gap-3 bg-white text-black px-8 py-4 text-[10px] md:text-xs font-extrabold uppercase tracking-[0.2em] hover:bg-gray-200 transition-colors shrink-0 self-start md:self-auto"
+            >
+              Start a Project
+              <span className="group-hover:translate-x-1 transition-transform duration-300">
+                →
+              </span>
+            </button>
+          </motion.div>
+
+          {/* Balanced 3-Column Footer Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 py-16 md:py-20">
+            {/* Brand Column */}
+            <div className="md:col-span-5">
+              <h3 className="text-2xl md:text-3xl font-extrabold tracking-[0.16em] uppercase bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500 mb-5">
+                DILATION.
+              </h3>
+              <p className="text-gray-400 font-light text-sm leading-relaxed max-w-sm mb-8">
+                Architectural Design &amp; Build Studio berbasis di Malang,
+                Indonesia. Mengintegrasikan kreativitas, teknologi, dan
+                eksekusi konstruksi presisi.
+              </p>
+              <div className="flex items-center gap-3">
+                <a
+                  href="https://instagram.com/dilation.design"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram Dilation Design"
+                  className="inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-300 hover:bg-white hover:text-black transition-colors"
+                >
+                  Instagram
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setWaModalOpen(true)}
+                  className="inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-300 hover:bg-white hover:text-black transition-colors"
+                >
+                  WhatsApp
+                </button>
+              </div>
+            </div>
+
+            {/* Navigation Column */}
+            <div className="md:col-span-3">
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">
+                Navigation
+              </h4>
+              <ul className="space-y-4 text-xs font-semibold uppercase tracking-[0.2em] text-gray-400">
+                <li>
+                  <a
+                    href="#about"
+                    className="hover:text-white transition-colors"
+                  >
+                    About Studio
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#project"
+                    className="hover:text-white transition-colors"
+                  >
+                    Selected Works
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setWaModalOpen(true)}
+                    className="hover:text-white transition-colors uppercase tracking-[0.2em]"
+                  >
+                    Start Project
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Contact Column */}
+            <div className="md:col-span-4">
+              <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-6">
+                Studio Contact
+              </h4>
+              <div className="space-y-5 text-sm font-light text-gray-400">
+                <div className="flex items-start gap-3.5">
+                  <svg
+                    className="w-4 h-4 text-white mt-0.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <p className="leading-relaxed">
+                    Perum Villa Joyo Agung L30,
+                    <br />
+                    Tlogomas, Malang
+                  </p>
+                </div>
+                <a
+                  href="mailto:hellodilation@gmail.com"
+                  className="flex items-center gap-3.5 hover:text-white transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4 text-white shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>hellodilation@gmail.com</span>
+                </a>
+                <a
+                  href="tel:+6285742337452"
+                  className="flex items-center gap-3.5 hover:text-white transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4 text-white shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span>+62 857-4233-7452</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Giant Subtle Architectural Wordmark */}
+          <div
+            aria-hidden="true"
+            className="select-none pointer-events-none overflow-hidden pt-4 pb-6 text-center"
+          >
+            <span className="block text-[18vw] lg:text-[13.5rem] font-extrabold tracking-[0.06em] leading-[0.82] uppercase text-white/[0.04]">
+              DILATION
+            </span>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-white/10">
+            <p className="text-[10px] text-gray-500 uppercase tracking-[0.28em]">
+              © 2026 Dilation Design &amp; Build · Malang
+            </p>
+            <div className="flex items-center gap-6">
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="text-[10px] text-gray-500 uppercase tracking-[0.25em] hover:text-white transition-colors"
+              >
+                Back to top ↑
+              </button>
+              <Link
+                href="/masuk-admin"
+                className="text-[10px] text-gray-600 uppercase tracking-[0.25em] hover:text-gray-300 transition-colors"
+              >
+                Admin
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
 
