@@ -920,21 +920,13 @@ ${form.message}`;
             <p className="text-[10px] text-gray-500 uppercase tracking-[0.28em]">
               © 2026 Dilation Design &amp; Build · Malang
             </p>
-            <div className="flex items-center gap-6">
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="text-[10px] text-gray-500 uppercase tracking-[0.25em] hover:text-white transition-colors"
-              >
-                Back to top ↑
-              </button>
-              <Link
-                href="/masuk-admin"
-                className="text-[10px] text-gray-600 uppercase tracking-[0.25em] hover:text-gray-300 transition-colors"
-              >
-                Admin
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="text-[10px] text-gray-500 uppercase tracking-[0.25em] hover:text-white transition-colors"
+            >
+              Back to top ↑
+            </button>
           </div>
         </div>
       </footer>
