@@ -17,6 +17,24 @@ import type { HeroItem, ProjectItem } from "@/types";
 
 const easeOutExpo = [0.22, 1, 0.36, 1] as const;
 
+function buildResponsiveSrcSet(url: string, widths: number[]): string | undefined {
+  if (!url.includes("images.unsplash.com")) return undefined;
+  return widths
+    .map((w) => {
+      try {
+        const parsed = new URL(url);
+        parsed.searchParams.set("w", String(w));
+        parsed.searchParams.set("q", w <= 800 ? "70" : "80");
+        parsed.searchParams.set("auto", "format");
+        return `${parsed.toString()} ${w}w`;
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean)
+    .join(", ");
+}
+
 export default function HomePage() {
   const [showSplash, setShowSplash] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -257,10 +275,15 @@ ${form.message}`;
             className="h-full w-full"
           >
             {heroes.length > 0 ? (
-              heroes.map((hero) => (
-                <SwiperSlide key={hero.id} className="relative">
+              heroes.map((hero, index) => (
+                <SwiperSlide key={hero.id} className="relative bg-zinc-900">
                   <img
                     src={hero.image_url}
+                    srcSet={buildResponsiveSrcSet(hero.image_url, [640, 1080, 1600])}
+                    sizes="100vw"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    decoding="async"
                     className="w-full h-full object-cover scale-105 animate-[kenburns_20s_ease-out_infinite]"
                     alt="Hero Image"
                   />
@@ -620,6 +643,10 @@ ${form.message}`;
                   <div className="aspect-[4/5] overflow-hidden bg-zinc-900 border border-white/10 relative transition-all duration-700 group-hover:border-white/30 group-hover:shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
                     <img
                       src={project.image_url}
+                      srcSet={buildResponsiveSrcSet(project.image_url, [480, 800, 1200])}
+                      sizes="(max-width: 768px) 85vw, 500px"
+                      loading="lazy"
+                      decoding="async"
                       alt={project.title}
                       className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-80 group-hover:opacity-100"
                     />
