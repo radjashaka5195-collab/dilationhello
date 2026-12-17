@@ -26,6 +26,18 @@ model Project {
   @@map("projects")
 }
 
+model Property {
+  id                Int      @id @default(autoincrement())
+  title             String   @db.VarChar(255)
+  location          String   @db.VarChar(255)
+  description       String?  @db.Text
+  image_url         String   @db.Text
+  additional_images Json
+  created_at        DateTime @default(now())
+
+  @@map("properties")
+}
+
 model Media {
   id         String   @id @default(cuid())
   filename   String   @db.VarChar(255)

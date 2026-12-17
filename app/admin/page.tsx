@@ -8,6 +8,7 @@ import type { AdminTab } from "@/types";
 interface AdminRow {
   id: number;
   title?: string;
+  location?: string;
   description?: string | null;
   image_url: string;
   additional_images?: string[];
@@ -27,6 +28,7 @@ export default function AdminPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdminRow | null>(null);
   const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [mainFile, setMainFile] = useState<File | null>(null);
   const [mainPreviewUrl, setMainPreviewUrl] = useState<string | null>(null);
@@ -136,6 +138,7 @@ export default function AdminPage() {
     setEditingItem(item);
     if (item) {
       setTitle(item.title || "");
+      setLocation(item.location || "");
       setDescription(item.description || "");
       setImageUrl(item.image_url || "");
       setExistingGallery(
@@ -143,6 +146,7 @@ export default function AdminPage() {
       );
     } else {
       setTitle("");
+      setLocation("");
       setDescription("");
       setImageUrl("");
       setExistingGallery([]);
@@ -191,7 +195,7 @@ export default function AdminPage() {
         }
       }
 
-      if (tab === "projects" && galleryFiles.length > 0) {
+      if (tab !== "heroes" && galleryFiles.length > 0) {
         for (const file of galleryFiles) {
           try {
             const url = await uploadImage(file);
@@ -213,10 +217,13 @@ export default function AdminPage() {
       }
 
       const payload: Record<string, unknown> = { image_url: finalImageUrl };
-      if (tab === "projects") {
+      if (tab === "projects" || tab === "properties") {
         payload.title = title;
         payload.description = description;
         payload.additional_images = finalGallery;
+      }
+      if (tab === "properties") {
+        payload.location = location;
       }
 
       const endpoint = editingItem
@@ -264,6 +271,16 @@ export default function AdminPage() {
             Data Projects
           </button>
           <button
+            onClick={() => setTab("properties")}
+            className={`w-full text-left text-xs font-bold uppercase tracking-widest py-3 px-4 transition ${
+              tab === "properties"
+                ? "bg-white text-black"
+                : "text-gray-500 hover:text-white border border-transparent hover:border-white/20"
+            }`}
+          >
+            Data Properties
+          </button>
+          <button
             onClick={() => setTab("heroes")}
             className={`w-full text-left text-xs font-bold uppercase tracking-widest py-3 px-4 transition ${
               tab === "heroes"
@@ -285,7 +302,11 @@ export default function AdminPage() {
       <main className="flex-1 p-10 bg-[#0a0a0a] overflow-y-auto max-h-screen">
         <div className="flex justify-between items-center mb-10">
           <h2 className="text-2xl font-bold uppercase tracking-widest">
-            {tab === "projects" ? "Manage Projects" : "Manage Banner"}
+            {tab === "projects"
+              ? "Manage Projects"
+              : tab === "properties"
+                ? "Manage Properties"
+                : "Manage Banner"}
           </h2>
           <button
             onClick={() => openModal()}
@@ -300,7 +321,10 @@ export default function AdminPage() {
             <thead className="border-b border-white/10 text-xs text-gray-500 uppercase tracking-widest">
               <tr>
                 <th className="p-4 font-bold w-32">Image</th>
-                {tab === "projects" && <th className="p-4 font-bold">Title</th>}
+                {tab !== "heroes" && <th className="p-4 font-bold">Title</th>}
+                {tab === "properties" && (
+                  <th className="p-4 font-bold">Location</th>
+                )}
                 <th className="p-4 font-bold text-right">Action</th>
               </tr>
             </thead>
@@ -308,7 +332,7 @@ export default function AdminPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={3}
+                    colSpan={4}
                     className="p-4 text-center text-gray-500 text-xs uppercase tracking-widest"
                   >
                     Loading...
@@ -317,7 +341,7 @@ export default function AdminPage() {
               ) : items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={3}
+                    colSpan={4}
                     className="p-4 text-center text-gray-500 text-xs uppercase tracking-widest"
                   >
                     Tidak ada data
@@ -338,8 +362,11 @@ export default function AdminPage() {
                         />
                       </div>
                     </td>
-                    {tab === "projects" && (
+                    {tab !== "heroes" && (
                       <td className="p-4 font-bold uppercase">{item.title}</td>
+                    )}
+                    {tab === "properties" && (
+                      <td className="p-4 text-gray-400">{item.location}</td>
                     )}
                     <td className="p-4 text-right space-x-4 text-xs font-bold uppercase tracking-widest">
                       <button
@@ -379,11 +406,11 @@ export default function AdminPage() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-6">
-              {tab === "projects" && (
+              {(tab === "projects" || tab === "properties") && (
                 <>
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
-                      Title
+                      {tab === "properties" ? "Nama Properti" : "Title"}
                     </label>
                     <input
                       type="text"
@@ -393,16 +420,33 @@ export default function AdminPage() {
                       className="w-full bg-black border border-white/20 text-white px-4 py-3 text-sm focus:outline-none focus:border-white transition"
                     />
                   </div>
+                  {tab === "properties" && (
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
+                        Lokasi Properti
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        placeholder="Contoh: Tlogomas, Malang"
+                        className="w-full bg-black border border-white/20 text-white px-4 py-3 text-sm focus:outline-none focus:border-white transition placeholder-gray-700"
+                      />
+                    </div>
+                  )}
                   <div>
                     <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
-                      Penjelasan Project
+                      {tab === "properties"
+                        ? "Penjelasan Properti"
+                        : "Penjelasan Project"}
                     </label>
                     <textarea
                       rows={5}
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       className="w-full bg-black border border-white/20 text-white px-4 py-3 text-sm focus:outline-none focus:border-white transition placeholder-gray-700"
-                      placeholder="Masukkan detail project di sini..."
+                      placeholder="Masukkan detail di sini..."
                     />
                   </div>
                 </>
@@ -472,7 +516,7 @@ export default function AdminPage() {
                   )}
                 </div>
 
-                {tab === "projects" && (
+                {tab !== "heroes" && (
                   <div>
                     <label className="block text-xs font-bold text-white uppercase tracking-widest mb-2 border-b border-white/20 pb-2">
                       GAMBAR GALERI (MULTIPLE)

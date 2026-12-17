@@ -217,6 +217,13 @@ ${form.message}`;
               Project
               <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
             </a>
+            <Link
+              href="/development-property"
+              className="hover:text-white transition-colors duration-300 relative group"
+            >
+              Development Property
+              <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
+            </Link>
             <a
               href="#contact"
               className="hover:text-white transition-colors duration-300 relative group"
@@ -262,27 +269,54 @@ ${form.message}`;
               className="fixed inset-0 bg-black/95 backdrop-blur-xl z-40 flex flex-col items-center justify-center space-y-10"
             >
               {[
-                { href: "#about", label: "About" },
-                { href: "#project", label: "Project" },
-                { href: "#contact", label: "Contact" },
-              ].map((item, idx) => (
-                <motion.a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 10, opacity: 0 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: idx * 0.06,
-                    ease: easeOutExpo,
-                  }}
-                  className="text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
-                >
-                  {item.label}
-                </motion.a>
-              ))}
+                { href: "#about", label: "About", isRoute: false },
+                { href: "#project", label: "Project", isRoute: false },
+                {
+                  href: "/development-property",
+                  label: "Development Property",
+                  isRoute: true,
+                },
+                { href: "#contact", label: "Contact", isRoute: false },
+              ].map((item, idx) =>
+                item.isRoute ? (
+                  <motion.div
+                    key={item.href}
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 10, opacity: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: idx * 0.06,
+                      ease: easeOutExpo,
+                    }}
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors text-center block"
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.div>
+                ) : (
+                  <motion.a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: 10, opacity: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: idx * 0.06,
+                      ease: easeOutExpo,
+                    }}
+                    className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[0.2em] hover:text-gray-400 transition-colors"
+                  >
+                    {item.label}
+                  </motion.a>
+                )
+              )}
               <p className="text-[10px] text-gray-600 absolute bottom-10 uppercase tracking-[0.3em]">
                 © Dilation Design
               </p>
@@ -772,6 +806,35 @@ ${form.message}`;
             </button>
           </motion.div>
 
+          {/* Dilation Development Property Band */}
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: easeOutExpo }}
+            className="flex flex-col md:flex-row md:items-center justify-between gap-6 py-12 border-b border-white/10"
+          >
+            <div className="max-w-xl">
+              <h3 className="text-lg md:text-2xl font-extrabold uppercase tracking-tight text-white mb-2">
+                Dilation Development Property
+              </h3>
+              <p className="text-gray-400 font-light text-sm leading-relaxed">
+                Jelajahi katalog pengembangan properti eksklusif kami yang
+                dirancang dengan standar arsitektur dan kualitas konstruksi
+                terbaik.
+              </p>
+            </div>
+            <Link
+              href="/development-property"
+              className="group inline-flex items-center justify-center gap-3 border border-white/25 bg-white/5 px-7 py-4 text-[10px] md:text-xs font-extrabold uppercase tracking-[0.2em] text-white hover:bg-white hover:text-black transition-colors shrink-0 self-start md:self-auto"
+            >
+              View Catalog
+              <span className="group-hover:translate-x-1 transition-transform duration-300">
+                →
+              </span>
+            </Link>
+          </motion.div>
+
           {/* Balanced 3-Column Footer Grid */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8 py-16 md:py-20">
             {/* Brand Column */}
@@ -827,6 +890,14 @@ ${form.message}`;
                   </a>
                 </li>
                 <li>
+                  <Link
+                    href="/development-property"
+                    className="hover:text-white transition-colors"
+                  >
+                    Development Property
+                  </Link>
+                </li>
+                <li>
                   <button
                     type="button"
                     onClick={() => setWaModalOpen(true)}
@@ -865,7 +936,7 @@ ${form.message}`;
                   </p>
                 </div>
                 <a
-                  href="mailto:hellodilation@gmail.com"
+                  href="mailto:hello@dilation.id"
                   className="flex items-center gap-3.5 hover:text-white transition-colors"
                 >
                   <svg
@@ -881,7 +952,7 @@ ${form.message}`;
                     <rect width="20" height="16" x="2" y="4" rx="2" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
-                  <span>hellodilation@gmail.com</span>
+                  <span>hello@dilation.id</span>
                 </a>
                 <a
                   href="tel:+6285742337452"

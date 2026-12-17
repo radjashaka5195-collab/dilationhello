@@ -13,4 +13,14 @@ export interface ProjectItem {
   created_at?: string;
 }
 
-export type AdminTab = "projects" | "heroes";
+export interface PropertyItem {
+  id: number;
+  title: string;
+  location: string;
+  description?: string | null;
+  image_url: string;
+  additional_images?: string[];
+  created_at?: string;
+}
+
+export type AdminTab = "projects" | "properties" | "heroes";
