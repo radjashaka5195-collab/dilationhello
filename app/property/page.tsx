@@ -128,10 +128,10 @@ function PropertyDetailContent() {
           Properti tidak ditemukan.
         </p>
         <Link
-          href="/development-property"
+          href="/property-development"
           className="px-6 py-3 border border-white/20 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition duration-300"
         >
-          Kembali ke Development Property
+          Kembali ke Property Development
         </Link>
       </div>
     );
@@ -156,7 +156,7 @@ function PropertyDetailContent() {
           DILATION.
         </Link>
         <Link
-          href="/development-property"
+          href="/property-development"
           className="text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-white transition"
         >
           ← Back to Properties

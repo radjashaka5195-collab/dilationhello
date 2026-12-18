@@ -218,10 +218,10 @@ ${form.message}`;
               <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
             </a>
             <Link
-              href="/development-property"
+              href="/property-development"
               className="hover:text-white transition-colors duration-300 relative group"
             >
-              Development Property
+              Property Development
               <span className="absolute -bottom-2 left-0 w-0 h-px bg-white transition-all duration-300 group-hover:w-full" />
             </Link>
             <a
@@ -272,8 +272,8 @@ ${form.message}`;
                 { href: "#about", label: "About", isRoute: false },
                 { href: "#project", label: "Project", isRoute: false },
                 {
-                  href: "/development-property",
-                  label: "Development Property",
+                  href: "/property-development",
+                  label: "Property Development",
                   isRoute: true,
                 },
                 { href: "#contact", label: "Contact", isRoute: false },
@@ -806,26 +806,35 @@ ${form.message}`;
             </button>
           </motion.div>
 
-          {/* Dilation Development Property Band */}
+          {/* Dilation Property Development Band */}
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, ease: easeOutExpo }}
-            className="flex flex-col md:flex-row md:items-center justify-between gap-6 py-12 border-b border-white/10"
+            className="flex flex-col md:flex-row md:items-center justify-between gap-8 py-12 border-b border-white/10"
           >
-            <div className="max-w-xl">
-              <h3 className="text-lg md:text-2xl font-extrabold uppercase tracking-tight text-white mb-2">
-                Dilation Development Property
+            <div className="max-w-2xl space-y-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500">
+                Dilation Property Development
+              </p>
+              <h3 className="text-lg md:text-2xl font-extrabold uppercase tracking-tight text-white">
+                Let&apos;s Develop Opportunities Together.
               </h3>
+              <p className="text-gray-300 font-light text-sm leading-relaxed">
+                Have a property, land, or investment opportunity in mind?
+              </p>
               <p className="text-gray-400 font-light text-sm leading-relaxed">
-                Jelajahi katalog pengembangan properti eksklusif kami yang
-                dirancang dengan standar arsitektur dan kualitas konstruksi
-                terbaik.
+                We welcome collaborations with landowners, investors, and
+                strategic partners to explore development opportunities and
+                create shared value.
+              </p>
+              <p className="text-white/90 font-medium text-sm">
+                Let&apos;s build something valuable together.
               </p>
             </div>
             <Link
-              href="/development-property"
+              href="/property-development"
               className="group inline-flex items-center justify-center gap-3 border border-white/25 bg-white/5 px-7 py-4 text-[10px] md:text-xs font-extrabold uppercase tracking-[0.2em] text-white hover:bg-white hover:text-black transition-colors shrink-0 self-start md:self-auto"
             >
               View Catalog
@@ -891,10 +900,10 @@ ${form.message}`;
                 </li>
                 <li>
                   <Link
-                    href="/development-property"
+                    href="/property-development"
                     className="hover:text-white transition-colors"
                   >
-                    Development Property
+                    Property Development
                   </Link>
                 </li>
                 <li>
